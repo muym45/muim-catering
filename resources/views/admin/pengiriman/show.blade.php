@@ -1,0 +1,131 @@
+@extends('layouts.admin-app')
+
+@section('title', 'Detail Pengiriman')
+
+@section('content')
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="mb-6">
+        <a href="{{ route('admin.pengiriman.index') }}" class="text-gray-600 hover:text-gray-800 flex items-center">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+            </svg>
+            Kembali ke Daftar Pengiriman
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Left Column -->
+        <div class="space-y-6">
+            <!-- Order Header -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900">Detail Pengiriman</h1>
+                        <p class="text-gray-600 mt-1">Nomor Resi: <span class="font-semibold">{{ $pengiriman->pemesanan->no_resi }}</span></p>
+                    </div>
+                    <span class="px-4 py-2 rounded-full text-sm font-semibold 
+                        @if($pengiriman->status_kirim == 'Sedang Dikirim') bg-orange-100 text-orange-800
+                        @elseif($pengiriman->status_kirim == 'Tiba Ditujuan') bg-green-100 text-green-800
+                        @endif">
+                        {{ $pengiriman->status_kirim }}
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 mt-4">
+                    <div>
+                        <p class="text-sm text-gray-600">Tanggal Kirim</p>
+                        <p class="font-semibold">{{ \Carbon\Carbon::parse($pengiriman->tgl_kirim)->format('d F Y, H:i') }}</p>
+                    </div>
+                    @if($pengiriman->tgl_liba)
+                    <div>
+                        <p class="text-sm text-gray-600">Tanggal Tiba</p>
+                        <p class="font-semibold">{{ \Carbon\Carbon::parse($pengiriman->tgl_liba)->format('d F Y, H:i') }}</p>
+                    </div>
+                    @endif
+                </div>
+            </div>
+
+            <!-- Customer Info -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-bold text-gray-900 mb-4">Informasi Pelanggan</h2>
+                <div class="space-y-3 text-sm">
+                    <div>
+                        <p class="text-gray-600">Nama</p>
+                        <p class="font-semibold">{{ $pengiriman->pemesanan->pelanggan->nama_pelanggan }}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-600">Telepon</p>
+                        <p class="font-semibold">{{ $pengiriman->pemesanan->pelanggan->telepon }}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-600">Alamat</p>
+                        <p class="font-semibold">{{ $pengiriman->pemesanan->pelanggan->alamat1 }}</p>
+                        @if($pengiriman->pemesanan->pelanggan->alamat2)
+                        <p class="font-semibold">{{ $pengiriman->pemesanan->pelanggan->alamat2 }}</p>
+                        @endif
+                        @if($pengiriman->pemesanan->pelanggan->alamat3)
+                        <p class="font-semibold">{{ $pengiriman->pemesanan->pelanggan->alamat3 }}</p>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="space-y-6">
+            <!-- Kurir Info -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-bold text-gray-900 mb-4">Informasi Kurir</h2>
+                <div class="space-y-3 text-sm">
+                    <div>
+                        <p class="text-gray-600">Nama Kurir</p>
+                        <p class="font-semibold">{{ $pengiriman->kurir->name }}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-600">Email</p>
+                        <p class="font-semibold">{{ $pengiriman->kurir->email }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Package Info -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-bold text-gray-900 mb-4">Detail Paket</h2>
+                <div class="space-y-4">
+                    @foreach($pengiriman->pemesanan->detailPemesanans as $detail)
+                    <div class="border border-gray-200 rounded-lg p-4">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="font-bold text-gray-900">{{ $detail->paket->nama_paket }}</h3>
+                                <p class="text-sm text-gray-600 mt-1">{{ $detail->jumlah_paket }} paket</p>
+                            </div>
+                            <span class="font-bold text-gray-900">
+                                Rp {{ number_format($detail->jumlah_paket * $detail->paket->harga_paket, 0, ',', '.') }}
+                            </span>
+                        </div>
+                    </div>
+                    @endforeach
+                </div>
+            </div>
+
+            <!-- Total Amount -->
+            <div class="bg-green-50 border-l-4 border-green-500 p-6 rounded-r-lg">
+                <p class="text-sm text-gray-600 mb-2">Total Pembayaran</p>
+                <p class="text-2xl font-bold text-green-700">
+                    Rp {{ number_format($pengiriman->pemesanan->total_bayar, 0, ',', '.') }}
+                </p>
+            </div>
+
+            <!-- Bukti Foto -->
+            @if($pengiriman->bukti_foto)
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-bold text-gray-900 mb-4">Bukti Pengiriman</h2>
+                <img src="{{ asset('storage/' . $pengiriman->bukti_foto) }}" 
+                     alt="Bukti Pengiriman" 
+                     class="w-full h-64 object-cover rounded">
+            </div>
+            @endif
+        </div>
+    </div>
+</div>
+@endsection
